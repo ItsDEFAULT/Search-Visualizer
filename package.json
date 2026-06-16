@@ -1,0 +1,9 @@
+{
+  "name": "search-visualizer",
+  "version": "1.0.0",
+  "description": "Visualize linear, binary, and exponential search algorithms.",
+  "type": "module",
+  "scripts": {
+    "test": "node --test"
+  }
+}
