@@ -1,0 +1,10 @@
+{
+  "name": "search-visualizer",
+  "version": "1.0.0",
+  "description": "Interactive visualizer for linear, binary, and exponential search.",
+  "private": true,
+  "scripts": {
+    "test": "node --test",
+    "serve": "python -m http.server 8000"
+  }
+}
