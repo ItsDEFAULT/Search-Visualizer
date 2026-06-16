@@ -1,83 +1,61 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="stylesheet" href="./bootstrap.min.css" />
     <link rel="stylesheet" href="./style.css" />
-
     <title>Search Visualizer</title>
   </head>
-  <nav class="navbar fixed-top bg-warning">
-    <div class="justify-content-start">
-      <form onsubmit="return false">
-        <!--return false to stop the page from refreshing-->
+  <body class="bg-dark">
+    <nav class="navbar fixed-top bg-warning flex-wrap gap-2 px-3 py-2">
+      <form class="d-flex align-items-center gap-2" onsubmit="return false">
         <input
           placeholder="Starting Number"
-          type="text"
-          class="form-control-sm"
+          type="number"
+          class="form-control form-control-sm"
           id="start"
-          value=""
         />
-        &emsp;
         <input
           placeholder="Ending Number"
-          type="text"
-          class="form-control-sm"
+          type="number"
+          class="form-control form-control-sm"
           id="end"
-          value=""
         />
-        &emsp;
-        <button class="btn btn-primary" type="submit" onclick="addElements()">
-          Enter
+        <button class="btn btn-primary btn-sm" id="generate" type="submit">
+          Generate
         </button>
-        &emsp;
-        <button class="btn btn-primary" type="submit" onclick="refresh()">
+        <button class="btn btn-outline-dark btn-sm" id="reset" type="button">
           Reset
         </button>
       </form>
-    </div>
-    <div class="justify-content-end">
-      <form onsubmit="return false">
+
+      <form class="d-flex align-items-center gap-2" onsubmit="return false">
         <input
           placeholder="Search Element"
-          type="text"
-          class="form-control-sm"
+          type="number"
+          class="form-control form-control-sm"
           id="searchElement"
-          value=""
         />
-        &emsp;
-        <button class="btn btn-primary" onclick="LinearSearch()">
-          Linear Search
-        </button>
-        &emsp;
-        <button class="btn btn-primary" onclick="BinarySearch()">
-          Binary Search
-        </button>
-        &emsp;
-        <button class="btn btn-primary" onclick="ExponentialSearch()">
-          Exponential Search
-        </button>
+        <!-- One button per entry in the Algorithms registry, built in app.js -->
+        <span id="algoButtons"></span>
       </form>
-    </div>
-  </nav>
-  <br /><br />
-  <body class="bg-dark">
-    <br />
 
-    <br />
-    <center>
-      <div
-        id="searchMain"
-        class="container bg-secondary"
-        style="width: auto; height: auto"
-      >
-        <!-- script goes here-->
+      <div class="d-flex align-items-center gap-2 text-dark">
+        <label for="speed" class="form-label mb-0 small">Speed</label>
+        <input type="range" class="form-range" id="speed" min="0" max="100" value="50" />
       </div>
-    </center>
+    </nav>
 
-    <br />
+    <main class="container" style="padding-top: 7rem">
+      <div id="status" class="alert alert-secondary mb-3 py-1" role="status"></div>
+      <div class="text-center">
+        <div id="searchMain" class="d-inline-block bg-secondary"></div>
+      </div>
+    </main>
+
+    <script src="./algorithms.js"></script>
+    <script src="./grid.js"></script>
+    <script src="./app.js"></script>
   </body>
-  <script type="text/javascript" src="./draw.js"></script>
-  <script src="./search.js"></script>
 </html>

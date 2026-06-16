@@ -1,40 +1,40 @@
-.card {
-  animation-name: fade-in;
-  opacity: 0;
-  animation-duration: 0s;
-  animation-fill-mode: forwards;
-}
-
-@keyframes fade-in {
-  0% {
-    opacity: 0;
-  }
-  100% {
-    opacity: 100;
-  }
-}
-
-#mainBox {
-  opacity: 0;
-  animation: fade-in;
-  animation-duration: 2s;
-  animation-fill-mode: forwards;
-}
-
 #searchMain {
-  padding: 3%;
+  padding: 1.5rem;
   border-radius: 10px;
+  max-width: 100%;
 }
 
 .single_search_box {
-  margin: 0.8%;
-  opacity: 0;
-  animation: fade-in;
-  animation-duration: 1s;
-  animation-fill-mode: forwards;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 50px;
+  height: 50px;
+  margin: 4px;
+  border: 2px solid #0d6efd;
   border-radius: 5px;
+  /* Smoothly tween between state colours as the search progresses. */
+  transition: background-color 0.25s ease, transform 0.15s ease;
+  animation: fade-in 0.4s ease forwards;
+  opacity: 0;
+}
+
+/* The element currently being compared pops slightly. */
+.single_search_box.bg-danger,
+.single_search_box.bg-success {
+  transform: scale(1.12);
 }
 
 .single_search_box_text {
-  margin-top: 10px;
+  margin: 0;
+  font-size: 1rem;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
