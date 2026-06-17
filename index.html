@@ -1,83 +1,53 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="stylesheet" href="./bootstrap.min.css" />
     <link rel="stylesheet" href="./style.css" />
-
     <title>Search Visualizer</title>
   </head>
-  <nav class="navbar fixed-top bg-warning">
-    <div class="justify-content-start">
-      <form onsubmit="return false">
-        <!--return false to stop the page from refreshing-->
+  <body class="bg-dark">
+    <nav class="navbar fixed-top bg-warning flex-column flex-md-row gap-2">
+      <form class="d-flex align-items-center gap-2" onsubmit="return false">
         <input
           placeholder="Starting Number"
-          type="text"
+          type="number"
           class="form-control-sm"
           id="start"
-          value=""
         />
-        &emsp;
         <input
           placeholder="Ending Number"
-          type="text"
+          type="number"
           class="form-control-sm"
           id="end"
-          value=""
         />
-        &emsp;
-        <button class="btn btn-primary" type="submit" onclick="addElements()">
-          Enter
-        </button>
-        &emsp;
-        <button class="btn btn-primary" type="submit" onclick="refresh()">
-          Reset
-        </button>
+        <button class="btn btn-primary btn-sm" id="buildBtn">Build</button>
+        <button class="btn btn-primary btn-sm" id="resetBtn">Reset</button>
       </form>
-    </div>
-    <div class="justify-content-end">
-      <form onsubmit="return false">
+
+      <form class="d-flex align-items-center gap-2" onsubmit="return false">
         <input
           placeholder="Search Element"
-          type="text"
+          type="number"
           class="form-control-sm"
           id="searchElement"
-          value=""
         />
-        &emsp;
-        <button class="btn btn-primary" onclick="LinearSearch()">
-          Linear Search
-        </button>
-        &emsp;
-        <button class="btn btn-primary" onclick="BinarySearch()">
-          Binary Search
-        </button>
-        &emsp;
-        <button class="btn btn-primary" onclick="ExponentialSearch()">
-          Exponential Search
-        </button>
+        <!-- One button per algorithm, generated from the registry. -->
+        <span id="algorithmButtons" class="d-flex gap-2"></span>
       </form>
-    </div>
-  </nav>
-  <br /><br />
-  <body class="bg-dark">
-    <br />
+    </nav>
 
-    <br />
-    <center>
-      <div
-        id="searchMain"
-        class="container bg-secondary"
-        style="width: auto; height: auto"
-      >
-        <!-- script goes here-->
+    <main class="search-page">
+      <p id="status" class="status status-info"></p>
+      <div class="d-flex justify-content-center">
+        <div id="searchMain" class="container bg-secondary">
+          <!-- boxes are rendered here -->
+        </div>
       </div>
-    </center>
+    </main>
 
-    <br />
+    <script src="./algorithms.js"></script>
+    <script src="./visualizer.js"></script>
   </body>
-  <script type="text/javascript" src="./draw.js"></script>
-  <script src="./search.js"></script>
 </html>
