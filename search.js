@@ -1,133 +1,118 @@
-function matched(id) {
-  let temp = document.getElementById(id);
-  temp.className = "bg-success single_search_box";
+// search.js
+//
+// Orchestration layer: reads the form, validates it, renders the boxes, runs a
+// (pure) search algorithm to get a list of steps, and animates those steps by
+// recolouring boxes. This is the only file that ties the DOM, the algorithms,
+// and the timers together.
+
+import { ALGORITHMS, StepKind } from "./algorithms.js";
+import { STATE_CLASS, STEP_DELAY_MS, ELEMENT_ID } from "./constants.js";
+import { renderBoxes, clearHighlights, setState } from "./draw.js";
+
+/** Mutable app state — the currently rendered values and their box elements. */
+const state = {
+  values: [],
+  boxes: [],
+  running: false,
+};
+
+const $ = (id) => document.getElementById(id);
+
+/** Show a status/error message instead of a blocking alert(). */
+function showMessage(text, isError = false) {
+  const el = $(ELEMENT_ID.message);
+  if (!el) return;
+  el.textContent = text;
+  el.className = isError ? "text-danger" : "text-light";
 }
 
-function match(id) {
-  let temp = document.getElementById(id);
-  temp.className = "bg-danger single_search_box";
+/** Read and validate the start/end inputs. @returns {{start:number,end:number}|null} */
+function readRange() {
+  const start = parseInt($(ELEMENT_ID.start).value, 10);
+  const end = parseInt($(ELEMENT_ID.end).value, 10);
+  if (Number.isNaN(start) || Number.isNaN(end)) {
+    showMessage("Please enter valid starting and ending numbers.", true);
+    return null;
+  }
+  if (end < start) {
+    showMessage("Ending number must be greater than or equal to the starting number.", true);
+    return null;
+  }
+  if (end - start + 1 > 500) {
+    showMessage("Range too large — keep it under 500 boxes.", true);
+    return null;
+  }
+  return { start, end };
 }
 
-function range(id1, id2) {
-  let id_1 = document.getElementById(id1);
-  let id_2 = document.getElementById(id2);
-  reset(
-    document.getElementById("start").value,
-    document.getElementById("end").value
-  );
-  temp = id_1;
-  while (temp != id_2.nextElementSibling) {
-    temp.className = "bg-primary single_search_box";
-    temp = temp.nextElementSibling;
+/** Build the boxes for the current range. */
+function addElements() {
+  const range = readRange();
+  if (!range) return;
+  state.values = [];
+  for (let n = range.start; n <= range.end; n++) state.values.push(n);
+  state.boxes = renderBoxes(state.values);
+  showMessage(`Rendered ${state.values.length} elements.`);
+}
+
+/** Apply a single step to the boxes. */
+function applyStep(step) {
+  switch (step.kind) {
+    case StepKind.COMPARE:
+      setState(state.boxes[step.index], STATE_CLASS.INSPECT);
+      break;
+    case StepKind.RANGE:
+      clearHighlights(state.boxes);
+      for (let i = step.lo; i <= step.hi; i++) setState(state.boxes[i], STATE_CLASS.WINDOW);
+      break;
+    case StepKind.FOUND:
+      setState(state.boxes[step.index], STATE_CLASS.FOUND);
+      showMessage(`Found ${state.values[step.index]}.`);
+      break;
+    case StepKind.NOT_FOUND:
+      showMessage("Search element not found.", true);
+      break;
   }
 }
 
-function reset(start, end) {
-  let i = end - start + 1;
-  let mainDiv = document.getElementById("searchMain");
-  let box = mainDiv.firstElementChild;
-  for (let z = 1; z <= i; ++z) {
-    box.className = "bg-warning single_search_box";
-    box = box.nextElementSibling;
-  }
-}
-
-function LinearSearch() {
-  let start = parseInt(document.getElementById("start").value);
-  let end = parseInt(document.getElementById("end").value);
-  reset(start, end);
-  let search_ele = parseInt(document.getElementById("searchElement").value);
-  let mainDiv = document.getElementById("searchMain");
-  let box = mainDiv.firstElementChild;
-  let value = box.firstElementChild.innerHTML;
-
-  let i = end - start + 1;
-  let found = false;
-
-  function ls(value) {
+/** Play a list of steps with a fixed delay between each. */
+function playSteps(steps, delay) {
+  state.running = true;
+  steps.forEach((step, i) => {
     setTimeout(() => {
-      match(value);
-      if (search_ele == value) {
-        matched(value);
-        found = true;
-        console.log("here");
-        return false;
-      }
-      try {
-        box = box.nextElementSibling;
-        value = box.firstElementChild.innerHTML;
-        ls(value);
-      } catch (err) {
-        alert("Search Element not Found!");
-      }
-    }, 100);
-  }
-
-  ls(value);
+      applyStep(step);
+      if (i === steps.length - 1) state.running = false;
+    }, delay * (i + 1));
+  });
 }
 
-function BinarySearch(
-  start = parseInt(document.getElementById("start").value),
-  end = parseInt(document.getElementById("end").value)
-) {
-  reset(start, end);
-  let search_ele = parseInt(document.getElementById("searchElement").value);
-
-  const ANIMATION_DELAY = 1000;
-
-  function bs(start, end) {
-    setTimeout(() => {
-      if (start > end) {
-        alert("Search Element not found!");
-        return;
-      }
-
-      range(start, end);
-
-      mid = parseInt((start + end) / 2);
-      setTimeout(() => {
-        match(mid);
-        if (search_ele == mid) {
-          matched(mid);
-          found = true;
-          return;
-        } else if (search_ele < mid) bs(start, mid - 1);
-        else bs(mid + 1, end);
-      }, ANIMATION_DELAY);
-    }, ANIMATION_DELAY);
-  }
-
-  bs(start, end);
-}
-
-function ExponentialSearch() {
-  let start = parseInt(document.getElementById("start").value);
-  let end = parseInt(document.getElementById("end").value);
-  reset(start, end);
-  let search_ele = parseInt(document.getElementById("searchElement").value);
-  let mainDiv = document.getElementById("searchMain");
-  let box = mainDiv.firstElementChild;
-  let value = box.firstElementChild.innerHTML;
-
-  let boxes = mainDiv.querySelectorAll(".single_search_box");
-
-  if (boxes[0].firstElementChild.innerHTML == search_ele) {
-    matched(search_ele);
+/**
+ * Run the named algorithm against the current boxes.
+ * @param {"linear"|"binary"|"exponential"} name
+ */
+function runSearch(name) {
+  if (state.running) return; // ignore clicks while an animation is in flight
+  if (state.boxes.length === 0) {
+    showMessage("Add elements first, then search.", true);
     return;
   }
-
-  let i = 1,
-    n = boxes.length;
-  while (i < n && parseInt(boxes[i].firstElementChild.innerHTML) <= search_ele)
-    i *= 2;
-
-  if (i >= n) i = n - 1;
-
-  var temp = [];
-  for (j = parseInt(i / 2); j <= i; ++j) temp.push(boxes[j]);
-
-  BinarySearch(
-    parseInt(temp[0].firstElementChild.innerHTML),
-    parseInt(temp[temp.length - 1].firstElementChild.innerHTML)
-  ); // passed 1st and last elements from the range found
+  const target = parseInt($(ELEMENT_ID.searchElement).value, 10);
+  if (Number.isNaN(target)) {
+    showMessage("Enter a number to search for.", true);
+    return;
+  }
+  clearHighlights(state.boxes);
+  const steps = ALGORITHMS[name](state.values, target);
+  playSteps(steps, STEP_DELAY_MS[name]);
 }
+
+/** Wire up all the buttons once the DOM is ready. */
+function init() {
+  $("enterBtn").addEventListener("click", addElements);
+  $("resetBtn").addEventListener("click", () => location.reload());
+  for (const btn of document.querySelectorAll("[data-algo]")) {
+    btn.addEventListener("click", () => runSearch(btn.dataset.algo));
+  }
+}
+
+document.addEventListener("DOMContentLoaded", init);

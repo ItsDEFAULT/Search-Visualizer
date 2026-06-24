@@ -1,57 +1,65 @@
-function createBox(i) {
-  let box = document.createElement("div");
-  box.id = i;
-  box.style.width = "50px";
-  box.style.height = "50px";
-  box.style.backgroundColor = "#FF6F61";
-  box.className = "bg-warning single_search_box";
-  box.value = "";
-  box.style.border = "2px solid blue";
-  box.after("&emsp;");
+// draw.js
+//
+// Rendering layer: everything that touches the boxes in the DOM. It knows
+// nothing about search algorithms — it only creates, clears, and recolours
+// boxes. search.js drives it.
+
+import { BOX_BASE_CLASS, STATE_CLASS, BOX_SIZE_PX, ELEMENT_ID } from "./constants.js";
+
+/** @returns {HTMLElement} the container that holds all the boxes. */
+export function getContainer() {
+  return document.getElementById(ELEMENT_ID.container);
+}
+
+/**
+ * Build a single number box.
+ * @param {number} value the number shown inside the box
+ * @returns {HTMLDivElement}
+ */
+function createBox(value) {
+  const box = document.createElement("div");
+  box.className = `${STATE_CLASS.IDLE} ${BOX_BASE_CLASS}`;
+  box.style.width = `${BOX_SIZE_PX}px`;
+  box.style.height = `${BOX_SIZE_PX}px`;
   box.style.display = "inline-block";
-  box.appendChild(getNum(i));
+  box.style.border = "2px solid blue";
+
+  const label = document.createElement("h5");
+  label.className = "single_search_box_text";
+  label.textContent = String(value);
+  box.appendChild(label);
+
   return box;
 }
 
-function getNum(number) {
-  let temp = document.createElement("h5");
-  temp.className = "single_search_box_text";
-  temp.innerHTML = number;
-  return temp;
+/**
+ * Render `values` as boxes, replacing whatever was there before. Boxes fade in
+ * one after another (the CSS handles the fade; we stagger the insert).
+ * @param {number[]} values
+ * @returns {HTMLElement[]} the rendered boxes, in order
+ */
+export function renderBoxes(values) {
+  const container = getContainer();
+  container.replaceChildren();
+
+  const boxes = values.map(createBox);
+  boxes.forEach((box, i) => {
+    // Stagger appends so the boxes animate in left-to-right (~30 per second).
+    setTimeout(() => container.appendChild(box), (1000 / 30) * (i + 1));
+  });
+  return boxes;
 }
 
-//this is the main function that adds all the numbers into the box
-function addElements() {
-  let start = parseInt(document.getElementById("start").value);
-  let end = parseInt(document.getElementById("end").value);
-
-  if (end < start)
-    alert("Ending number should be larger than the starting number!");
-
-  for (
-    let i = start, temp_timer = 1;
-    i <= end, temp_timer <= end - start + 1;
-    ++i, temp_timer++
-  ) {
-    setTimeout(function () {
-      mainBox.appendChild(createBox(i));
-    }, (1000 / 30) *
-      temp_timer); /* I created a temp_timer to start the number from 1,
-     we need to multiply the duration by this timer, since js dosent actually wait here because of the setTimout(), instead
-     it keeps executing the code further and once the timer is hit, it executes the code in setTimeout, if we didnt use the 
-     temp_timer variable, we would get all the elements at once after the timer (since it didnt wait), so we delay it by the number of times ,
-     the loop goes on:
-     eg: 1st loop 1 *1 = 1s, 2nd loop 1 * 2 =2s and so on 
-     Why 1000 / 30?:
-     1000ms = 1sec, ive divided it by 30 to get 30 frames(boxes) per second
-     */
-  }
+/** Reset every box to the idle colour. */
+export function clearHighlights(boxes) {
+  for (const box of boxes) setState(box, STATE_CLASS.IDLE);
 }
 
-function refresh() {
-  location.reload();
+/**
+ * Set a box's visual state by swapping its single Bootstrap background class.
+ * @param {HTMLElement} box
+ * @param {string} stateClass one of STATE_CLASS
+ */
+export function setState(box, stateClass) {
+  box.className = `${stateClass} ${BOX_BASE_CLASS}`;
 }
-
-let body = document.querySelector("body");
-
-let mainBox = body.querySelector("#searchMain");
