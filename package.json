@@ -1,0 +1,11 @@
+{
+  "name": "search-visualizer",
+  "version": "1.0.0",
+  "description": "Visualizes linear, binary, and exponential search over a row of numbered boxes.",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "test": "node --test",
+    "serve": "python -m http.server 8000"
+  }
+}
