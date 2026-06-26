@@ -1,83 +1,96 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="stylesheet" href="./bootstrap.min.css" />
     <link rel="stylesheet" href="./style.css" />
-
     <title>Search Visualizer</title>
   </head>
-  <nav class="navbar fixed-top bg-warning">
-    <div class="justify-content-start">
-      <form onsubmit="return false">
-        <!--return false to stop the page from refreshing-->
-        <input
-          placeholder="Starting Number"
-          type="text"
-          class="form-control-sm"
-          id="start"
-          value=""
-        />
-        &emsp;
-        <input
-          placeholder="Ending Number"
-          type="text"
-          class="form-control-sm"
-          id="end"
-          value=""
-        />
-        &emsp;
-        <button class="btn btn-primary" type="submit" onclick="addElements()">
-          Enter
-        </button>
-        &emsp;
-        <button class="btn btn-primary" type="submit" onclick="refresh()">
-          Reset
-        </button>
-      </form>
-    </div>
-    <div class="justify-content-end">
-      <form onsubmit="return false">
-        <input
-          placeholder="Search Element"
-          type="text"
-          class="form-control-sm"
-          id="searchElement"
-          value=""
-        />
-        &emsp;
-        <button class="btn btn-primary" onclick="LinearSearch()">
-          Linear Search
-        </button>
-        &emsp;
-        <button class="btn btn-primary" onclick="BinarySearch()">
-          Binary Search
-        </button>
-        &emsp;
-        <button class="btn btn-primary" onclick="ExponentialSearch()">
-          Exponential Search
-        </button>
-      </form>
-    </div>
-  </nav>
-  <br /><br />
   <body class="bg-dark">
-    <br />
-
-    <br />
-    <center>
-      <div
-        id="searchMain"
-        class="container bg-secondary"
-        style="width: auto; height: auto"
-      >
-        <!-- script goes here-->
+    <nav class="navbar fixed-top bg-warning px-3">
+      <div class="d-flex align-items-center">
+        <form onsubmit="return false" class="d-flex align-items-center">
+          <input
+            placeholder="Start"
+            type="number"
+            class="form-control-sm mr-2"
+            id="start"
+            style="width: 90px"
+          />
+          <input
+            placeholder="End"
+            type="number"
+            class="form-control-sm mr-2"
+            id="end"
+            style="width: 90px"
+          />
+          <button class="btn btn-primary btn-sm mr-2" type="submit" onclick="addElements()">
+            Enter
+          </button>
+          <button class="btn btn-secondary btn-sm" type="button" onclick="refresh()">
+            Reset
+          </button>
+        </form>
       </div>
-    </center>
+      <div class="d-flex align-items-center">
+        <form onsubmit="return false" class="d-flex align-items-center">
+          <input
+            placeholder="Search"
+            type="number"
+            class="form-control-sm mr-2"
+            id="searchElement"
+            style="width: 90px"
+          />
+          <button class="btn btn-primary btn-sm mr-2" onclick="LinearSearch()">
+            Linear
+          </button>
+          <button class="btn btn-primary btn-sm mr-2" onclick="BinarySearch()">
+            Binary
+          </button>
+          <button class="btn btn-primary btn-sm mr-3" onclick="ExponentialSearch()">
+            Exponential
+          </button>
+          <label class="text-dark font-weight-bold small mb-0 mr-1">Speed</label>
+          <input
+            type="range"
+            id="speedSlider"
+            min="1"
+            max="10"
+            value="5"
+            style="width: 80px; vertical-align: middle"
+          />
+        </form>
+      </div>
+    </nav>
 
-    <br />
+    <div style="padding-top: 70px">
+      <div class="d-flex justify-content-between align-items-center px-4 py-2">
+        <span id="statusMessage" class="text-light"></span>
+        <span id="comparisonCounter" class="text-warning font-weight-bold"></span>
+      </div>
+
+      <div class="d-flex justify-content-center align-items-center pb-2">
+        <span class="legend-item bg-warning mr-1"></span>
+        <span class="text-light small mr-3">Unvisited</span>
+        <span class="legend-item bg-primary mr-1"></span>
+        <span class="text-light small mr-3">Search Range</span>
+        <span class="legend-item bg-danger mr-1"></span>
+        <span class="text-light small mr-3">Checking</span>
+        <span class="legend-item bg-success mr-1"></span>
+        <span class="text-light small">Found</span>
+      </div>
+
+      <center>
+        <div
+          id="searchMain"
+          class="container bg-secondary"
+          style="width: auto; height: auto"
+        ></div>
+      </center>
+    </div>
+
+    <script src="./draw.js"></script>
+    <script src="./search.js"></script>
   </body>
-  <script type="text/javascript" src="./draw.js"></script>
-  <script src="./search.js"></script>
 </html>
