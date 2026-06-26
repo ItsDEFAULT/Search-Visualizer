@@ -10,7 +10,7 @@
     opacity: 0;
   }
   100% {
-    opacity: 100;
+    opacity: 1;
   }
 }
 
@@ -37,4 +37,15 @@
 
 .single_search_box_text {
   margin-top: 10px;
+  text-align: center;
+  color: #1a1a1a;
+  font-size: 0.9rem;
+}
+
+.legend-item {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  border-radius: 3px;
+  vertical-align: middle;
 }
