@@ -38,3 +38,23 @@
 .single_search_box_text {
   margin-top: 10px;
 }
+
+.app-message {
+  display: inline-block;
+  min-height: 1.5em;
+  padding: 0 1rem;
+  font-weight: 600;
+  color: #fff;
+}
+
+.app-message:empty {
+  display: none;
+}
+
+.app-message.error {
+  color: #ffb3b3;
+}
+
+.app-message.success {
+  color: #9be29b;
+}
