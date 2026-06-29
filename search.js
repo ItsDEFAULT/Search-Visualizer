@@ -22,6 +22,16 @@ function range(id1, id2) {
   }
 }
 
+// True only when the visualization has at least one rendered box. The search
+// algorithms walk #searchMain's children, so running them on an empty grid would
+// throw; callers guard on this and harmlessly bail out instead.
+function hasBoxes() {
+  return (
+    document.getElementById("searchMain").querySelectorAll(".single_search_box")
+      .length > 0
+  );
+}
+
 function reset(start, end) {
   let i = end - start + 1;
   let mainDiv = document.getElementById("searchMain");
@@ -33,6 +43,7 @@ function reset(start, end) {
 }
 
 function LinearSearch() {
+  if (!hasBoxes()) return; // AC6: nothing to search yet — stay responsive.
   let start = parseInt(document.getElementById("start").value);
   let end = parseInt(document.getElementById("end").value);
   reset(start, end);
@@ -70,6 +81,7 @@ function BinarySearch(
   start = parseInt(document.getElementById("start").value),
   end = parseInt(document.getElementById("end").value)
 ) {
+  if (!hasBoxes()) return; // AC6: nothing to search yet — stay responsive.
   reset(start, end);
   let search_ele = parseInt(document.getElementById("searchElement").value);
 
@@ -101,6 +113,7 @@ function BinarySearch(
 }
 
 function ExponentialSearch() {
+  if (!hasBoxes()) return; // AC6: nothing to search yet — stay responsive.
   let start = parseInt(document.getElementById("start").value);
   let end = parseInt(document.getElementById("end").value);
   reset(start, end);

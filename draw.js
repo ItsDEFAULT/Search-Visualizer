@@ -25,8 +25,20 @@ function addElements() {
   let start = parseInt(document.getElementById("start").value);
   let end = parseInt(document.getElementById("end").value);
 
-  if (end < start)
+  // Robustness: reject empty / non-numeric input before rendering anything,
+  // and bail out so no boxes are drawn for an invalid range.
+  if (Number.isNaN(start) || Number.isNaN(end)) {
+    alert("Please enter valid numbers for both the starting and ending number!");
+    return;
+  }
+
+  if (end < start) {
     alert("Ending number should be larger than the starting number!");
+    return;
+  }
+
+  // Start from a clean slate so re-generating a range never stacks stale boxes.
+  mainBox.innerHTML = "";
 
   for (
     let i = start, temp_timer = 1;
